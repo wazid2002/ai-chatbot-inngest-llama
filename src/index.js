@@ -1,9 +1,21 @@
-const express = require("express");
-require("dotenv").config();
+import express from "express";
+import dotenv from "dotenv";
+import { runPrompt } from "./generateResponse.js"; // <-- import the normal function
 
-const app=express();
+dotenv.config();
+const app = express();
+app.use(express.json());
 
-const PORT= 5000;
+app.post("/prompt", async (req, res) => {
+  const { prompt } = req.body;
 
+  try {
+    const output = await runPrompt(prompt); // <-- call the function
+    res.json({ status: "executed locally", output });
+  } catch (err) {
+    console.error("OpenRouter Error:", err.response?.data || err.message);
+    res.status(500).json({ error: "Failed to generate AI response" });
+  }
+});
 
-app.listen(PORT,()=> console.log(`Server running on port: ${PORT}`));
+app.listen(3000, () => console.log("Server running on http://localhost:3000"));
